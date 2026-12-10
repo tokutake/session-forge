@@ -1,3 +1,7 @@
 # session-forge
 
-AIセッションを公開し、途中からフォークできるコードホスティングの試作。設計は docs-design.md、最小プロトタイプは proto/ にある。
+AIとのセッションを公開し、他の人が途中からフォークして続けられるコードホスティングの試作。
+
+- 設計: [docs-design.md](docs-design.md)
+- プロトタイプ: [proto/](proto/)(`cd proto && node --test`、Node 22 以降)
+- デザインシステム: [design-system/](design-system/)

@@ -20,6 +20,8 @@ export function openDb(path = ":memory:") {
       input TEXT NOT NULL,
       output TEXT NOT NULL,
       cost INTEGER NOT NULL,
+      code_repo TEXT,
+      code_commit TEXT,
       PRIMARY KEY (session_id, idx)
     );
     CREATE TABLE IF NOT EXISTS ledger (
@@ -52,9 +54,12 @@ export class SqliteSessionRepo {
     const row = this.db.prepare("SELECT * FROM sessions WHERE id = ?").get(id);
     if (!row) return null;
     const turns = this.db
-      .prepare("SELECT idx, input, output, cost FROM turns WHERE session_id = ? ORDER BY idx")
+      .prepare("SELECT idx, input, output, cost, code_repo, code_commit FROM turns WHERE session_id = ? ORDER BY idx")
       .all(id)
-      .map((t) => ({ index: t.idx, input: t.input, output: t.output, cost: t.cost }));
+      .map((t) => ({
+        index: t.idx, input: t.input, output: t.output, cost: t.cost,
+        codeRef: t.code_repo ? { repoUrl: t.code_repo, commit: t.code_commit } : null,
+      }));
     return {
       id: row.id, ownerId: row.owner_id, accountId: row.account_id, visibility: row.visibility,
       parent: row.parent_session_id ? { sessionId: row.parent_session_id, turnIndex: row.parent_turn_index } : null,
@@ -64,8 +69,8 @@ export class SqliteSessionRepo {
 
   appendTurn(id, turn) {
     this.db
-      .prepare("INSERT INTO turns (session_id, idx, input, output, cost) VALUES (?,?,?,?,?)")
-      .run(id, turn.index, turn.input, turn.output, turn.cost);
+      .prepare("INSERT INTO turns (session_id, idx, input, output, cost, code_repo, code_commit) VALUES (?,?,?,?,?,?,?)")
+      .run(id, turn.index, turn.input, turn.output, turn.cost, turn.codeRef?.repoUrl ?? null, turn.codeRef?.commit ?? null);
     return turn;
   }
 }

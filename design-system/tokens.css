@@ -1,0 +1,127 @@
+/* session-forge デザインシステム: 最小の決まり。AI が UI を作るときは、ここの値だけを使う。
+   色を直接書かない、余白は spacing の段階だけ、角丸と影も決まった値だけ。 */
+
+:root {
+  /* 色(役割で名前を付ける。見た目の色名は使わない) */
+  --color-bg: #ffffff;
+  --color-surface: #f6f7f9;
+  --color-border: #d9dde3;
+  --color-text: #1b1f24;
+  --color-text-muted: #5b6470;
+  --color-accent: #2f5bd3;
+  --color-accent-contrast: #ffffff;
+  --color-success: #1f7a4d;
+  --color-warning: #9a5b00;
+  --color-danger: #b42318;
+  --color-focus: #2f5bd3;
+
+  /* 文字 */
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --line-tight: 1.25;
+  --line-normal: 1.6;
+
+  /* 余白(4px 単位の段階) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* 形 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+
+  /* 動き */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0f1115;
+    --color-surface: #171a20;
+    --color-border: #2a2f38;
+    --color-text: #e8eaee;
+    --color-text-muted: #9aa3af;
+    --color-accent: #7b9cff;
+    --color-accent-contrast: #0f1115;
+    --color-success: #4cc38a;
+    --color-warning: #f0b45a;
+    --color-danger: #ff7a6e;
+    --color-focus: #7b9cff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0f1115;
+  --color-surface: #171a20;
+  --color-border: #2a2f38;
+  --color-text: #e8eaee;
+  --color-text-muted: #9aa3af;
+  --color-accent: #7b9cff;
+  --color-accent-contrast: #0f1115;
+  --color-success: #4cc38a;
+  --color-warning: #f0b45a;
+  --color-danger: #ff7a6e;
+  --color-focus: #7b9cff;
+}
+
+/* 基本の部品 */
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--text-md) / var(--line-normal) var(--font-sans);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease);
+}
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}

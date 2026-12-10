@@ -24,6 +24,19 @@ export class MemoryLedgerRepo {
   }
 }
 
+function validCodeRef(ref) {
+  if (ref == null) return null;
+  if (typeof ref.repoUrl !== "string" || !/^(https:\/\/|git@|ssh:\/\/)/.test(ref.repoUrl)) throw new Error("bad repoUrl");
+  if (typeof ref.commit !== "string" || !/^[0-9a-f]{7,64}$/.test(ref.commit)) throw new Error("bad commit");
+  return { repoUrl: ref.repoUrl, commit: ref.commit };
+}
+
+// フォーク時点のコード状態: 親の履歴を遡って最後に記録された codeRef
+export function latestCodeRef(turns) {
+  for (let i = turns.length - 1; i >= 0; i--) if (turns[i].codeRef) return turns[i].codeRef;
+  return null;
+}
+
 // ---- ドメイン ----
 export class Forge {
   constructor({ sessions = new MemorySessionRepo(), ledger = new MemoryLedgerRepo() } = {}) {
@@ -45,13 +58,14 @@ export class Forge {
     return session.ownerId === viewerId;
   }
 
-  addTurn(sessionId, actorId, { input, output, cost = 0 }) {
+  // codeRef: コード状態はユーザーがセルフホストする git に置き、ここでは参照だけ持つ { repoUrl, commit }
+  addTurn(sessionId, actorId, { input, output, cost = 0, codeRef = null }) {
     const s = this.sessions.get(sessionId);
     if (!s) throw new Error("session not found");
     if (s.ownerId !== actorId) throw new Error("only owner can append");
     if (cost > 0) this.charge(s.accountId, cost, { sessionId, actorId });
     return this.sessions.appendTurn(sessionId, {
-      index: s.turns.length, input, output, cost,
+      index: s.turns.length, input, output, cost, codeRef: validCodeRef(codeRef),
     });
   }
 
